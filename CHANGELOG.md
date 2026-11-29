@@ -1,6 +1,6 @@
 # Changelog
 
-## 26.11.7 — 2026-11-24
+## 26.11.7 — 2026-11-29
 
 - **"Start with the computer" now works on Linux.** Until now the option did nothing there: the app now writes the standard autostart entry (`~/.config/autostart/dead-air-watchdog.desktop`) when it is on and removes it when it is off; with *Start minimized* the window stays hidden at login. The entry is rewritten at every start, so a new AppImage in another folder is picked up. A file with that name that the app did not write is never touched. Thanks to Remco for finding it.
 - **A `.deb` package for Linux** (Ubuntu, Debian and derivatives) next to the AppImage: `sudo apt install ./Dead-Air-Watchdog-26.11.7.deb` installs the app in the menu and brings the libraries it needs. The built-in update check offers the `.deb` to an installed copy and the AppImage to one run from an AppImage. Thanks to Remco for asking.
