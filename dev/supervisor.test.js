@@ -49,6 +49,11 @@ test('engineProblem: a missing libasound is said, a refused start is said, other
   const { engineProblem } = await import('../src/engine-client.js');
   assert.deepEqual(engineProblem({ code: 127, stderr: 'engine: error while loading shared libraries: libasound.so.2: cannot open shared object file: No such file or directory' }), { kind: 'missing-library', lib: 'libasound.so.2' });
   assert.equal(engineProblem({ code: null, error: 'spawn /x/engine EACCES' }).kind, 'cannot-start');
+  // Windows: a missing DLL (VCRUNTIME140.dll) or one without the function needed, as Node reports the code
+  assert.deepEqual(engineProblem({ code: 3221225781, signal: null }), { kind: 'missing-runtime' });
+  assert.deepEqual(engineProblem({ code: -1073741515, signal: null }), { kind: 'missing-runtime' });
+  assert.deepEqual(engineProblem({ code: 3221225785, signal: null }), { kind: 'missing-runtime' });
+  assert.equal(engineProblem({ code: 3221225477, signal: null }), null); // an access violation is not this problem
   assert.equal(engineProblem({ code: 1, stderr: 'something else' }), null);
   assert.equal(engineProblem({ code: null, signal: 'SIGKILL' }), null);
 });

@@ -1,0 +1,5 @@
+# The audio engine on Windows carries its own C runtime: the program no longer needs VCRUNTIME140.dll (the Visual C++
+# Redistributable), which some computers do not have (26.11.4 to 26.11.7 could not start there). cargo reads this file from the
+# folder it is run in (the repository root, in the workflow and in the tests).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

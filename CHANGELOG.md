@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.1 — 2026-12-03
+
+- **The audio engine starts on Windows PCs without the Visual C++ Redistributable.** From 26.11.4 the audio engine needed `VCRUNTIME140.dll` (the Microsoft Visual C++ Redistributable), which some computers do not have (a new Windows, a company PC): the app opened but every input said "offline" and no audio played. The engine now carries its own C runtime, so there is nothing to install. Thanks to Jools, who reported it and found the cause on his Lenovo PCs.
+- **A clear message when the engine cannot start on Windows.** If Windows still cannot load a library the engine needs, the red banner now says so, with the link to download the Visual C++ Redistributable (`https://aka.ms/vs/17/release/vc_redist.x64.exe`), as it already did for `libasound2` on Linux, instead of leaving only "offline".
+- Not yet tried: the engine without the Redistributable on a real Windows PC (the build checks that the engine no longer asks for `VCRUNTIME140.dll`; a test installer on a clean Windows is still needed).
+
 ## 26.11.7 — 2026-11-29
 
 - **"Start with the computer" now works on Linux.** Until now the option did nothing there: the app now writes the standard autostart entry (`~/.config/autostart/dead-air-watchdog.desktop`) when it is on and removes it when it is off; with *Start minimized* the window stays hidden at login. The entry is rewritten at every start, so a new AppImage in another folder is picked up. A file with that name that the app did not write is never touched. Thanks to Remco for finding it.
