@@ -119,6 +119,12 @@ jobs:
               cargo build --release --manifest-path engine/Cargo.toml
               mkdir -p engine/dist/win-x64
               cp engine/target/release/dead-air-engine.exe engine/dist/win-x64/
+              # The engine must carry its own C runtime (.cargo/config.toml, crt-static): if it still asks for VCRUNTIME140.dll
+              # it will not start on a PC without the Visual C++ Redistributable.
+              if grep -aqi 'vcruntime140' engine/dist/win-x64/dead-air-engine.exe; then
+                echo "::error::dead-air-engine.exe still depends on VCRUNTIME140.dll (the C runtime is not linked statically)"
+                exit 1
+              fi
               ;;
             linux)
               cargo build --release --manifest-path engine/Cargo.toml

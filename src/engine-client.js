@@ -178,9 +178,15 @@ export class EngineSupervisor extends EventEmitter {
   }
 }
 
+// Exit codes of a Windows program that did not start for a missing DLL (unsigned, and as a signed number: Node gives either).
+const WINDOWS_MISSING_DLL = [3221225781, -1073741515, 3221225785, -1073741511];
+
 // What an engine that ended tells the person, when it is something they can fix: the engine is linked to the system library of
-// sound on Linux (libasound.so.2), and a computer without it cannot even start it. Returns { kind, ... } or null.
+// sound on Linux (libasound.so.2), and a computer without it cannot even start it; on Windows a missing DLL. Returns { kind, ... } or null.
 export function engineProblem(info) {
+  // Windows ends a program that cannot find a DLL with 0xC0000135 (and one that finds an old copy of it, without a function it
+  // needs, with 0xC0000139): without the Visual C++ runtime that was the whole story of "Input offline" with no explanation.
+  if (WINDOWS_MISSING_DLL.includes(info?.code)) return { kind: 'missing-runtime' };
   const err = String(info?.stderr || '') + ' ' + String(info?.error || '');
   const lib = /(libasound\.so[.\d]*)[^\n]*(cannot open shared object file|No such file)/i.exec(err);
   if (lib) return { kind: 'missing-library', lib: 'libasound.so.2' };
