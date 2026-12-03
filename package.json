@@ -103,5 +103,8 @@
         "libsecret-1-0"
       ]
     }
+  },
+  "overrides": {
+    "tar": "^8.1.1"
   }
 }
