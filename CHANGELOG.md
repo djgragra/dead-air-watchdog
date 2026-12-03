@@ -4,7 +4,7 @@
 
 - **The audio engine starts on Windows PCs without the Visual C++ Redistributable.** From 26.11.4 the audio engine needed `VCRUNTIME140.dll` (the Microsoft Visual C++ Redistributable), which some computers do not have (a new Windows, a company PC): the app opened but every input said "offline" and no audio played. The engine now carries its own C runtime, so there is nothing to install. Thanks to Jools, who reported it and found the cause on his Lenovo PCs.
 - **A clear message when the engine cannot start on Windows.** If Windows still cannot load a library the engine needs, the red banner now says so, with the link to download the Visual C++ Redistributable (`https://aka.ms/vs/17/release/vc_redist.x64.exe`), as it already did for `libasound2` on Linux, instead of leaving only "offline".
-- Not yet tried: the engine without the Redistributable on a real Windows PC (the build checks that the engine no longer asks for `VCRUNTIME140.dll`; a test installer on a clean Windows is still needed).
+- Tried on a clean Windows (Windows Sandbox, without the Redistributable): the app starts and an input with a real stream reads the audio (level meter and "Audio OK"). Not tried: the red banner for a missing library (it needs a PC where a DLL is really missing).
 
 ## 26.11.7 — 2026-11-29
 
