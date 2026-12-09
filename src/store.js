@@ -9,6 +9,7 @@ import { parseAddresses } from './addresses.js';
 import { TEMPLATE_KINDS, TEMPLATE_LIMITS } from './messages.js';
 import { DEFAULT_SCHEDULE, sanitizeSchedule } from './core/schedule.js';
 import { assignColors, isColor } from './core/stations.js';
+import { sanitizeFocusSeconds } from './core/wall-focus.js';
 import { parseSnmpAddress, isValidOid, cleanOid, parseNormal, formatLabels, DEFAULT_TRAP_PORT, DEVA_OID, DEVA_LABELS } from './core/snmp-address.js';
 
 export const MAX_INPUTS = 32;
@@ -63,7 +64,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
     wallLogo: 'large', // logo of an input in the wall display: 'small' | 'medium' | 'large' | 'faded' (big, soft, behind the tile)
     wallLogoOpacity: 0.2, // how strong the 'faded' logo is (0.05 to 0.5)
     view: 'inputs', // what the dashboard, the compact view and the wall display show: 'inputs' (a tile for each input) | 'stations' (a tile for each station, opened on its streams)
-    wallClock: 'max' // size of the clock and date in the wall display: 'max' (as large as fits) | 'large' | 'normal'
+    wallClock: 'max', // size of the clock and date in the wall display: 'max' (as large as fits) | 'large' | 'normal'
+    wallFocusSec: 60 // wall display by station: seconds after which the focus on one station goes back to all stations (0 = never; see src/core/wall-focus.js)
   },
   notifications: {
     desktop: true,
@@ -201,6 +203,7 @@ export function sanitizeSettings(s) {
   out.display.wallLogoOpacity = Math.round(clamp(out.display.wallLogoOpacity, 0.05, 0.5, d.display.wallLogoOpacity) * 100) / 100;
   if (!['max', 'large', 'normal'].includes(out.display.wallClock)) out.display.wallClock = d.display.wallClock;
   if (!['inputs', 'stations'].includes(out.display.view)) out.display.view = d.display.view;
+  out.display.wallFocusSec = sanitizeFocusSeconds(out.display.wallFocusSec);
   const sn = isObj(out.snmp) ? out.snmp : {};
   out.snmp = { traps: sn.traps !== false, trapPort: Math.round(clamp(sn.trapPort, 1, 65535, DEFAULT_TRAP_PORT)) };
   out.installationName = String(out.installationName || '').trim().slice(0, 60);

@@ -95,7 +95,15 @@
       </div>
 
       <div class="tiles-more hidden" id="tilesMore" role="status"></div>
+      <div class="wallfocus hidden" id="wallFocus">
+        <button type="button" class="btn btn--small" id="wallBack" data-i18n="wall.back">← All stations</button>
+        <img class="wallfocus__logo hidden" id="wallFocusLogo" alt="" />
+        <span class="wallfocus__name" id="wallFocusName"></span>
+        <span class="wallfocus__state" id="wallFocusState"></span>
+        <span class="wallfocus__sub" id="wallFocusSub"></span>
+      </div>
       <div class="tiles" id="tiles"></div>
+      <div class="wallchips hidden" id="wallChips" role="group"></div>
 
       <div class="kpis" id="kpis">
         <div class="card kpi"><div class="label" data-i18n="kpi.today">Dead air today</div><div class="kpi__val" id="kpiToday">—</div><div class="kpi__sub" id="kpiTodaySub"></div></div>
@@ -214,6 +222,10 @@
             <label class="field" id="dLogoOpField"><span data-i18n="set.disp.logoOpacity">Strength of the soft background</span><input type="range" id="dLogoOp" min="5" max="50" step="1" /></label>
             <label class="field"><span data-i18n="set.disp.clock">Clock and date in the wall display</span>
               <select id="dClock"><option value="max" data-i18n="set.disp.clock.max">As large as possible</option><option value="large" data-i18n="set.disp.clock.large">Large</option><option value="normal" data-i18n="set.disp.clock.normal">Normal</option></select>
+            </label>
+            <label class="field"><span data-i18n="set.disp.focus">Back to all stations after (view by station)</span>
+              <select id="dFocus"><option value="0" data-i18n="set.disp.focus.0">Never</option><option value="30" data-i18n="set.disp.focus.30">30 seconds</option><option value="60" data-i18n="set.disp.focus.60">1 minute</option><option value="120" data-i18n="set.disp.focus.120">2 minutes</option><option value="300" data-i18n="set.disp.focus.300">5 minutes</option></select>
+              <span class="hint" data-i18n="set.disp.focus.hint">In the wall display, a click on a station shows only its streams. This is how long it stays that way when nobody touches the screen; a station in dead air always brings you back to the full view.</span>
             </label>
           </div>
         </fieldset>

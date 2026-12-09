@@ -7,6 +7,7 @@ import { parseAddresses } from '../src/addresses.js';
 import { moveItem } from '../src/core/order.js';
 import { wallGrid } from '../src/core/wall-grid.js';
 import { viewItems, logoIdFor, PALETTE } from '../src/core/stations.js';
+import { resolveFocus, chipsOf, focusExpired } from '../src/core/wall-focus.js';
 import { formatDuration, formatDateTime, formatDb, localeFor } from '../src/core/format.js';
 import { hasTransparentEdge } from '../src/core/logo-alpha.js';
 import { findCommonProblems } from '../src/core/report.js';
@@ -47,6 +48,8 @@ const tiles = new Map(); // input id -> { root, name, type, state, sub, fault, r
 const stationTiles = new Map(); // station id -> a tile of the same shape: the view by station (src/core/stations.js)
 const manualOpen = {}; // station id -> true: the stations the person opened (a station with a stream in dead air is open anyway)
 let visibleTiles = 0; // the tiles on screen: what the wall grid has to fit
+let wallFocus = ''; // wall display by station: the station whose streams alone are shown ('' = all stations; src/core/wall-focus.js)
+let wallFocusSince = 0; // when the focus was set or last touched: the screen goes back to all stations after a while
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -155,6 +158,7 @@ function tickClock() {
   $('clockDate').textContent = date;
   $('wallDate').textContent = longDate;
   $('uptime').textContent = status.running && status.startedAt ? formatDuration(Date.now() - status.startedAt) : '—';
+  if (wallFocus && focusExpired(wallFocusSince, Date.now(), settings?.display.wallFocusSec ?? 60)) setWallFocus('');
 }
 
 // ---- status: overall light, tiles, edge glow ------------------------------------------------
@@ -372,6 +376,7 @@ function stationTileFor(station) {
   tile.root.tabIndex = 0;
   tile.root.setAttribute('role', 'button');
   const toggle = () => {
+    if (wall) { setWallFocus(station.id); return; } // wall display: only the streams of this station (setWallFocus)
     if (tile.alarm) return; // a station in dead air stays open (one that the cap kept closed can be opened by hand)
     manualOpen[station.id] = !manualOpen[station.id];
     renderTiles();
@@ -539,25 +544,31 @@ function renderTiles() {
     const i = byStatus.get(id);
     return i && i.silent ? 'silent' : i?.state; // an input without alerts does not colour its station
   };
-  const items = stationMode ? viewItems(stations, settings.inputs, stateOf, manualOpen) : list.map((i) => ({ kind: 'input', input: i }));
+  const wallStations = wall && stationMode;
+  // in the wall display nobody opens a station by hand: a station opens by itself in dead air, or is put in focus by a click
+  const items = stationMode ? viewItems(stations, settings.inputs, stateOf, wallStations ? {} : manualOpen) : list.map((i) => ({ kind: 'input', input: i }));
+  const focus = wallStations ? resolveFocus(items, wallFocus, stateOf).focus : '';
+  if (wallFocus !== focus) { wallFocus = focus; wallFocusSince = 0; }
   const order = []; // what goes on screen, in order: { root, hidden }
   const stationOf = new Map();
   for (const it of items) {
     if (it.kind === 'station') {
       const tile = stationTileFor(it.station);
       updateStationTile(it, tile, byStatus);
-      // in the wall display the streams of an open station stand apart (a station tile that is open would only repeat them)
-      order.push({ root: tile.root, hidden: false });
+      // in the wall display the streams of an open station (or of the one in focus) stand apart: the station tile, which
+      // would only repeat them, is not drawn, and the other stations are chips at the bottom while one is in focus
+      const showMembers = wallStations && focus ? it.station.id === focus : it.open;
+      order.push({ root: tile.root, hidden: wallStations && (!!focus || it.open) });
       for (const m of it.members) {
         stationOf.set(m.id, { station: it.station, open: it.open });
         const inp = byStatus.get(m.id);
-        if (inp) order.push({ root: tileFor(inp).root, hidden: !it.open, input: inp, station: it.station, grouped: true });
+        if (inp) order.push({ root: tileFor(inp).root, hidden: !showMembers, input: inp, station: it.station, grouped: true, chip: wallStations && !focus && showMembers });
       }
     } else {
       const inp = byStatus.get(it.input.id);
       const mine = settings.inputs.find((x) => x.id === it.input.id);
       const st = mine && mine.stationId ? stations.find((x) => x.id === mine.stationId) : null;
-      if (inp) order.push({ root: tileFor(inp).root, hidden: false, input: inp, station: st || undefined, grouped: false });
+      if (inp) order.push({ root: tileFor(inp).root, hidden: !!focus, input: inp, station: st || undefined, grouped: false });
     }
   }
   // tiles of inputs or stations that are gone, or of stations while the view is by input
@@ -578,6 +589,7 @@ function renderTiles() {
       const tile = tiles.get(o.input.id);
       const own = settings.inputs.find((x) => x.id === o.input.id);
       updateInputTile(o.input, tile, logoIdFor(own || {}, o.station), o.station, o.grouped);
+      if (o.chip) { tile.chip.textContent = o.station.name || t('station.unnamed'); tile.chip.classList.remove('hidden'); } // the station of this stream, above its name
     }
   });
   const more = items.filter((it) => it.capped).length;
@@ -586,8 +598,61 @@ function renderTiles() {
   banner.classList.toggle('hidden', !more);
   visibleTiles = order.filter((o) => !o.hidden).length;
   document.body.dataset.view = stationMode ? 'stations' : 'inputs';
+  renderWallFocus(items, focus);
   fitWallGrid();
   fitWallNames();
+}
+
+// Wall display, view by station: the header of the station in focus and the row of chips of the others (src/core/wall-focus.js).
+function renderWallFocus(items, focus) {
+  const bar = $('wallFocus');
+  const chips = $('wallChips');
+  const on = !!focus;
+  bar.classList.toggle('hidden', !on);
+  chips.classList.toggle('hidden', !on);
+  document.body.classList.toggle('wall-focus', on);
+  if (!on) {
+    chips.dataset.key = '';
+    return;
+  }
+  const it = items.find((x) => x.kind === 'station' && x.station.id === focus);
+  const { station, agg } = it;
+  const c = agg.counts;
+  bar.dataset.state = agg.state;
+  if (station.color) bar.style.setProperty('--grp', station.color);
+  else bar.style.removeProperty('--grp');
+  $('wallFocusName').textContent = station.name || t('station.unnamed');
+  $('wallFocusState').textContent = t(`st.${agg.state}`);
+  $('wallFocusSub').textContent = c.alarm ? t('station.sub.alarm', { n: c.alarm, total: c.total }) : c.counting ? t('station.sub.counting', { n: c.counting, total: c.total }) : agg.state === 'ok' ? t('station.sub.ok', { n: c.ok, total: c.total }) : t('station.streams', { n: c.total });
+  const logo = logos[station.logo] || '';
+  const img = $('wallFocusLogo');
+  if (logo) img.src = logo;
+  else img.removeAttribute('src');
+  img.classList.toggle('hidden', !logo);
+  const list = chipsOf(items, focus);
+  chips.setAttribute('aria-label', t('wall.others'));
+  const key = list.map((x) => `${x.kind}:${x.id}:${x.state}:${x.name}`).join('|');
+  if (chips.dataset.key === key) return;
+  chips.dataset.key = key;
+  chips.replaceChildren(...list.map((x) => {
+    const b = el('button', 'wallchip');
+    b.type = 'button';
+    b.dataset.state = x.state;
+    if (x.station && x.station.color) b.style.setProperty('--grp', x.station.color);
+    const dot = el('span', 'sdot');
+    dot.dataset.state = x.state;
+    b.append(dot, el('span', 'wallchip__name', x.name || t('station.unnamed')));
+    b.title = `${x.name} · ${t(`st.${x.state}`)}`;
+    b.addEventListener('click', () => setWallFocus(x.kind === 'station' ? x.id : ''));
+    return b;
+  }));
+}
+
+// Puts a station in focus ('' = back to all). Only in the wall display, in the view by station.
+function setWallFocus(id) {
+  wallFocus = id;
+  wallFocusSince = id ? Date.now() : 0;
+  renderTiles();
 }
 
 // The song title of a stream (Settings → Inputs → More options → Now playing): under the state on the tile, in the
@@ -738,6 +803,7 @@ function trackTopbarHeight() {
 
 async function setWall(on, tell = true) {
   wall = on;
+  if (!on) wallFocus = '';
   document.body.classList.toggle('wall', on);
   if (on) showView('dashboard');
   if (tell) await api.wall.set(on);
@@ -2122,6 +2188,7 @@ function fillForm() {
   $('dLogo').value = s.display.wallLogo;
   $('dLogoOp').value = Math.round(s.display.wallLogoOpacity * 100);
   $('dClock').value = s.display.wallClock;
+  $('dFocus').value = String(s.display.wallFocusSec);
   $('dHideBar').checked = !!s.window.hideMenuBar;
   syncDisplayFields();
   resetEyes();
@@ -2176,7 +2243,7 @@ function readForm() {
     snmp: { traps: $('sTraps').checked, trapPort: Number($('sTrapPort').value) || 1162 },
     installationName: $('gInst').value.trim(),
     heartbeat: { enabled: $('hEnable').checked, url: $('hUrl').value.trim(), intervalMin: Number($('hMin').value) || 5 },
-    display: { edgeGlow: $('dGlow').value, startInWall: $('dWall').checked, wallNameSize: $('dName').value, wallLogo: $('dLogo').value, wallLogoOpacity: (Number($('dLogoOp').value) || 20) / 100, wallClock: $('dClock').value },
+    display: { edgeGlow: $('dGlow').value, startInWall: $('dWall').checked, wallNameSize: $('dName').value, wallLogo: $('dLogo').value, wallLogoOpacity: (Number($('dLogoOp').value) || 20) / 100, wallClock: $('dClock').value, wallFocusSec: Number($('dFocus').value) },
     general: { startOnBoot: $('gBoot').checked, startMinimized: $('gMin').checked, autoStartMonitoring: $('gAuto').checked, keepAwake: $('gAwake').checked, checkUpdates: $('gUpd').checked, retentionDays: Number($('gRet').value) || 365, microSilences: $('gMicroOn').checked, microRetentionDays: Number($('gMicro').value) || 30 }
   };
 }
@@ -2732,9 +2799,11 @@ function wire() {
     });
   }
   $('wallExit').addEventListener('click', () => setWall(false));
+  $('wallBack').addEventListener('click', () => setWallFocus(''));
+  for (const ev of ['pointerdown', 'keydown', 'wheel']) document.addEventListener(ev, () => { if (wallFocus) wallFocusSince = Date.now(); }, true); // someone is using the screen: the focus stays
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && openMenu) closePauseMenu();
-    else if (e.key === 'Escape' && wall) setWall(false);
+    else if (e.key === 'Escape' && wall) { if (wallFocus) setWallFocus(''); else setWall(false); }
   });
   document.addEventListener('mousemove', wakeCursor);
   $('setupBtn').addEventListener('click', () => showView('settings'));
