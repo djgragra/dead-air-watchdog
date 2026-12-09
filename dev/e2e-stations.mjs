@@ -112,22 +112,18 @@ await page.waitForFunction(() => document.body.classList.contains('wall'));
 await new Promise((r) => setTimeout(r, 1500));
 i = await info();
 const visible = i.rows.filter((r) => !r.hidden);
-check(visible.length === 5 && visible.some((r) => r.station === 'gr') && visible.some((r) => r.station === 'news') && visible.filter((r) => r.id === 'n1' || r.id === 'n2').length === 2, `wall: ${visible.length} tiles: the two stations (the open one stays), its two streams, the free stream`);
+check(visible.length === 4 && visible.some((r) => r.station === 'gr') && !visible.some((r) => r.station === 'news') && visible.filter((r) => r.id === 'n1' || r.id === 'n2').length === 2, `wall: ${visible.length} tiles: the closed station, the two streams of the open one (its summary tile is not repeated), the free stream`);
 check(visible.find((r) => r.id === 'n2')?.name === 'News backup', `in the wall under its station a stream shows its own name: ${visible.find((r) => r.id === 'n2')?.name}`);
 const grid = await page.evaluate(() => { const b = document.getElementById('tiles'); return { cols: getComputedStyle(b).gridTemplateColumns.split(' ').length, rows: getComputedStyle(b).gridTemplateRows.split(' ').length }; });
-check(grid.cols * grid.rows >= 5 && grid.cols * grid.rows < 5 + Math.max(grid.cols, grid.rows), `wall grid ${grid.cols}x${grid.rows} for 5 tiles`);
+check(grid.cols * grid.rows >= 4 && grid.cols * grid.rows < 4 + Math.max(grid.cols, grid.rows), `wall grid ${grid.cols}x${grid.rows} for 4 tiles`);
 // the layout of the wall header: the clock and the state on one row, the buttons together on the right
 const head = await page.evaluate(() => { const c = document.getElementById('wallClock').getBoundingClientRect(); const s = document.getElementById('wallState').getBoundingClientRect(); return { sameRow: Math.abs(c.top - s.top) < c.height, stacked: document.getElementById('wallHead').classList.contains('is-stacked') }; });
 check(head.sameRow && !head.stacked, 'wall: the clock and TUTTO OK are on one row, as before');
-// a closed station opens by a click in the wall and closes again (the way back)
+// a click on a station in the wall puts it in focus, but not while another station is in dead air (the full view stays: dev/e2e-wall-focus.mjs covers the focus itself)
 await page.click('.tile--station[data-station="gr"]');
 await new Promise((r) => setTimeout(r, 300));
 i = await info();
-check(i.rows.filter((r) => !r.hidden).length === 7 && i.rows.find((r) => r.station === 'gr' && !r.hidden), 'wall: a click opens a station and its tile stays');
-await page.click('.tile--station[data-station="gr"]');
-await new Promise((r) => setTimeout(r, 300));
-i = await info();
-check(i.rows.filter((r) => !r.hidden).length === 5, 'wall: another click closes it again');
+check(i.rows.filter((r) => !r.hidden).length === 4 && await page.evaluate(() => document.getElementById('wallFocus').classList.contains('hidden')), 'wall: with a station in dead air a click does not hide it (no focus)');
 await page.screenshot({ path: path.join(shots, '4-wall.png') });
 await page.click('#wallExit');
 await page.waitForFunction(() => !document.body.classList.contains('wall'));

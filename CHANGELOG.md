@@ -1,5 +1,12 @@
 # Changelog
 
+## 26.12.2 — 2026-12-09
+
+- **Wall display by station: one click, only that station.** Until now a station opened in the wall display kept its summary tile next to its streams, so a station with five streams looked like six. Now a click on a station puts it **in focus**: a bar with the name, the state and **← All stations** replaces the summary tile, only the streams of that station are shown (larger), and the other stations shrink to a row of chips at the bottom with the colour of their state. A click on a chip moves the focus; Esc or the button goes back.
+- **A problem elsewhere is never hidden.** If another station, or an input that is in no station, goes into dead air, the wall display goes back to all stations at once; yellow only colours its chip. The focus also ends by itself after a while without anyone touching the screen: *Settings → General → Display → Back to all stations after* (never, 30 seconds, 1, 2 or 5 minutes; 1 minute by default).
+- **Stations in dead air in the wall display** open by themselves as before, but their summary tile is no longer repeated and each stream carries the name of its station above it.
+- Tests: the focus rules (`dev/wall-focus.test.js`: stays, ends with a dead air elsewhere, not with yellow, chips, time, setting) and the real window files driven in Chromium with a stand-in for the Electron bridge (`dev/e2e-wall-focus.mjs`: focus, chips, back, Esc, dead air elsewhere, time, dashboard unchanged). Not tried: the installed app on a real wall monitor.
+
 ## 26.12.1 — 2026-12-03
 
 - **The audio engine starts on Windows PCs without the Visual C++ Redistributable.** From 26.11.4 the audio engine needed `VCRUNTIME140.dll` (the Microsoft Visual C++ Redistributable), which some computers do not have (a new Windows, a company PC): the app opened but every input said "offline" and no audio played. The engine now carries its own C runtime, so there is nothing to install. Thanks to Jools, who reported it and found the cause on his Lenovo PCs.

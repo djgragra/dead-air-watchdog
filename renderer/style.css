@@ -606,6 +606,26 @@ body.wall .tile--member .tile__chip:not(.hidden) { display: block; font-size: cl
 body.wall .tile--station { grid-column: auto; }
 body.wall .tile__note { font-size: clamp(9px, 4.6cqmin, 22px); }
 body.wall .tile__caret { font-size: clamp(14px, 8cqmin, 40px); }
+/* wall display, a station in focus: a header instead of the summary tile, the other stations as chips at the bottom */
+.wallfocus, .wallchips { display: none; }
+body.wall .wallfocus:not(.hidden) { display: flex; align-items: center; gap: 1.6vw; flex: none; padding: 1vh 1.4vw; border: 2px solid color-mix(in srgb, var(--grp, var(--line)) 60%, transparent); border-radius: 14px; background: var(--card, rgba(255,255,255,.04)); box-shadow: inset 8px 0 0 var(--grp, transparent); }
+body.wall .wallfocus .btn { font-size: clamp(12px, 2.2vh, 24px); flex: none; }
+body.wall .wallfocus__logo { height: clamp(28px, 6vh, 64px); width: auto; max-width: 14vw; object-fit: contain; border-radius: 6px; flex: none; }
+body.wall .wallfocus__logo.hidden { display: none; }
+body.wall .wallfocus__name { font: 800 clamp(20px, 4.6vh, 56px)/1.1 var(--mono); color: color-mix(in srgb, var(--grp, var(--text)) 55%, var(--text)); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.wall .wallfocus__state { font: 800 clamp(18px, 4vh, 48px)/1 var(--mono); letter-spacing: 1px; flex: none; }
+body.wall .wallfocus[data-state="ok"] .wallfocus__state { color: var(--ok); }
+body.wall .wallfocus[data-state="counting"] .wallfocus__state, body.wall .wallfocus[data-state="starting"] .wallfocus__state { color: var(--warn); }
+body.wall .wallfocus[data-state="alarm"] .wallfocus__state { color: var(--err); }
+body.wall .wallfocus[data-state="paused"] .wallfocus__state { color: var(--pause); }
+body.wall .wallfocus__sub { margin-left: auto; font-size: clamp(12px, 2.4vh, 26px); color: var(--dim); text-align: right; }
+body.wall .wallchips:not(.hidden) { display: flex; flex-wrap: wrap; gap: .8vh 1vw; flex: none; align-items: center; }
+body.wall .wallchip { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: .6em; cursor: pointer; padding: .5vh 1vw; font: 700 clamp(12px, 2.3vh, 26px)/1.2 var(--mono); border: 2px solid var(--line, rgba(255,255,255,.18)); border-left-width: 6px; border-left-color: var(--grp, var(--line)); border-radius: 10px; background: var(--card, rgba(255,255,255,.04)); color: var(--text); max-width: 28vw; }
+body.wall .wallchip:hover, body.wall .wallchip:focus-visible { border-color: var(--accent, #f59a2a); outline: none; }
+body.wall .wallchip__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.wall .wallchip .sdot { width: 1em; height: 1em; flex: none; }
+body.wall .wallchip[data-state="alarm"] { border-color: var(--err); background: color-mix(in srgb, var(--err) 22%, transparent); animation: pulse 1s ease-in-out infinite; }
+body.wall .wallchip[data-state="counting"], body.wall .wallchip[data-state="starting"] { border-color: var(--warn); }
 .subhead { margin: 18px 0 6px; font-size: 14px; font-weight: 700; letter-spacing: .02em; }
 .station-card > .input__body .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .station-card > summary .input__kind { background: rgba(245, 154, 42, .16); }
