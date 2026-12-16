@@ -279,7 +279,19 @@ export function sanitizeSettings(s) {
   return out;
 }
 
-export function createStore({ file, seal = (v) => v, open = (v) => v, now = Date.now } = {}) {
+// Windows can refuse the rename (EPERM, EBUSY, EACCES) for a moment when an antivirus, an indexer or a sync tool holds the
+// file, even if the user has full rights on the folder. Saving must never throw out of a timer: it retries, then writes
+// the file directly, and if that fails too it keeps the data in memory and tries again later.
+const RETRY_CODES = new Set(['EPERM', 'EBUSY', 'EACCES']);
+const sleepSync = (ms) => {
+  try {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  } catch {
+    /* no wait available: retry at once */
+  }
+};
+
+export function createStore({ file, seal = (v) => v, open = (v) => v, now = Date.now, fsApi = fs, onError = () => {}, retryLaterMs = 5000, renameTries = 5, renameWaitMs = 40 } = {}) {
   let data = load();
   let timer = null;
 
@@ -308,14 +320,53 @@ export function createStore({ file, seal = (v) => v, open = (v) => v, now = Date
     }
   }
 
+  function renameWithRetry(tmp) {
+    let last;
+    for (let i = 0; i < renameTries; i++) {
+      try {
+        fsApi.renameSync(tmp, file);
+        return;
+      } catch (err) {
+        last = err;
+        if (!RETRY_CODES.has(err.code)) throw err;
+        if (i < renameTries - 1) sleepSync(renameWaitMs * (i + 1));
+      }
+    }
+    throw last;
+  }
+
+  // Returns true when the data is on disk. It never throws.
   function writeNow() {
     clearTimeout(timer);
     timer = null;
-    fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = `${file}.tmp`;
-    const out = { version: 1, settings: mapSecrets(data.settings, seal), events: data.events, meta: data.meta };
-    fs.writeFileSync(tmp, JSON.stringify(out), { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    try {
+      fsApi.mkdirSync(path.dirname(file), { recursive: true });
+      const out = { version: 1, settings: mapSecrets(data.settings, seal), events: data.events, meta: data.meta };
+      const json = JSON.stringify(out);
+      fsApi.writeFileSync(tmp, json, { mode: 0o600 });
+      try {
+        renameWithRetry(tmp);
+      } catch (err) {
+        if (!RETRY_CODES.has(err.code)) throw err;
+        fsApi.writeFileSync(file, json, { mode: 0o600 }); // the rename is refused: write over the file
+        try {
+          fsApi.unlinkSync(tmp);
+        } catch {
+          /* the temporary file stays, the next save overwrites it */
+        }
+      }
+      return true;
+    } catch (err) {
+      try {
+        onError(err);
+      } catch {
+        /* ignore */
+      }
+      timer = setTimeout(writeNow, retryLaterMs); // the data stays in memory: try again later
+      if (timer.unref) timer.unref();
+      return false;
+    }
   }
 
   function schedule() {

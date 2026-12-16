@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.3 — 2026-12-16
+
+- **Saving the settings no longer stops the app with an error window.** On some Windows PCs (security software, an indexer or a sync tool holding the file) the system refused for a moment to replace `dead-air-watchdog.json`, even to a user with full rights on the folder, and a "JavaScript error occurred in the main process" window appeared (`EPERM: operation not permitted, rename`). The app now retries, then writes the file directly, and if even that fails it keeps the data in memory, writes a line in the log and tries again a few seconds later. Thanks to Randy, who reported it with the screenshots.
+- **No more "Object has been destroyed" error.** The level meters kept being sent to a window that had just been closed, which raised the same kind of error window. They are now sent only to a window that exists. Thanks to Randy.
+- Tests: saving with a refused rename (retry, direct write, nothing writable, other errors) in `dev/store.test.js`. Not tried: the installed app on a Windows PC where the file is really held by another program, and the closing of the window while the engine is sending levels (needs the real Electron window).
+
 ## 26.12.2 — 2026-12-09
 
 - **Wall display by station: one click, only that station.** Until now a station opened in the wall display kept its summary tile next to its streams, so a station with five streams looked like six. Now a click on a station puts it **in focus**: a bar with the name, the state and **← All stations** replaces the summary tile, only the streams of that station are shown (larger), and the other stations shrink to a row of chips at the bottom with the colour of their state. A click on a chip moves the focus; Esc or the button goes back.
