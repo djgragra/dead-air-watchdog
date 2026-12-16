@@ -1,6 +1,6 @@
 # Changelog
 
-## 26.12.3 — unreleased
+## 26.12.3 — 2026-12-16
 
 - **Saving the settings no longer stops the app with an error window.** On some Windows PCs (security software, an indexer or a sync tool holding the file) the system refused for a moment to replace `dead-air-watchdog.json`, even to a user with full rights on the folder, and a "JavaScript error occurred in the main process" window appeared (`EPERM: operation not permitted, rename`). The app now retries, then writes the file directly, and if even that fails it keeps the data in memory, writes a line in the log and tries again a few seconds later. Thanks to Randy, who reported it with the screenshots.
 - **No more "Object has been destroyed" error.** The level meters kept being sent to a window that had just been closed, which raised the same kind of error window. They are now sent only to a window that exists. Thanks to Randy.
