@@ -154,3 +154,59 @@ test('the logo reference of an input: a valid id is kept, anything else is none'
   const s = sanitizeSettings({ inputs: [{ id: 'a', type: 'stream', logo: 'lg0123456789ab' }, { id: 'b', type: 'stream', logo: '../../evil' }, { id: 'c', type: 'stream' }, { id: 'd', type: 'stream', logo: 42 }] });
   assert.deepEqual(s.inputs.map((i) => i.logo), ['lg0123456789ab', '', '', '']);
 });
+
+// ---- saving survives a refused rename (Windows: antivirus, sync tools; reported by Randy) ----
+function refusingFs(failures, code = 'EPERM') {
+  let left = failures;
+  return {
+    ...fs,
+    renameSync(a, b) {
+      if (left-- > 0) throw Object.assign(new Error(`${code}: operation not permitted, rename`), { code });
+      return fs.renameSync(a, b);
+    }
+  };
+}
+
+test('a refused rename is retried and the file is saved', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'daw-r-')), 'd.json');
+  const errors = [];
+  const store = createStore({ file, fsApi: refusingFs(2), onError: (e) => errors.push(e), renameWaitMs: 1 });
+  store.updateSettings({ language: 'it' });
+  assert.equal(store.flush(), true);
+  assert.equal(errors.length, 0);
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).settings.language, 'it');
+  assert.equal(fs.existsSync(`${file}.tmp`), false);
+});
+
+test('a rename that stays refused falls back to writing the file directly, without throwing', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'daw-r-')), 'd.json');
+  const store = createStore({ file, fsApi: refusingFs(1000), renameWaitMs: 1, renameTries: 3 });
+  store.updateSettings({ language: 'es' });
+  assert.doesNotThrow(() => store.flush());
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).settings.language, 'es');
+  assert.equal(fs.existsSync(`${file}.tmp`), false);
+});
+
+test('when nothing can be written the error is reported, nothing throws, and the next save works', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'daw-r-')), 'd.json');
+  let broken = true;
+  const fsApi = { ...fs, writeFileSync: (...a) => (broken ? (() => { throw Object.assign(new Error('EPERM'), { code: 'EPERM' }); })() : fs.writeFileSync(...a)) };
+  const errors = [];
+  const store = createStore({ file, fsApi, onError: (e) => errors.push(e), retryLaterMs: 1_000_000 });
+  store.updateSettings({ language: 'it' });
+  assert.doesNotThrow(() => store.flush());
+  assert.equal(store.flush(), false);
+  assert.equal(errors.length, 2);
+  assert.equal(store.getSettings().language, 'it'); // still in memory
+  broken = false;
+  assert.equal(store.flush(), true);
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).settings.language, 'it');
+});
+
+test('an error that is not a permission error is reported too and never thrown', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'daw-r-')), 'd.json');
+  const errors = [];
+  const store = createStore({ file, fsApi: refusingFs(1, 'ENOSPC'), onError: (e) => errors.push(e.code), retryLaterMs: 1_000_000 });
+  assert.doesNotThrow(() => store.flush());
+  assert.deepEqual(errors, ['ENOSPC']);
+});

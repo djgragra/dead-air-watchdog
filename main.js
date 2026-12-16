@@ -334,6 +334,9 @@ function createWindow() {
   });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   const hidden = settings.general.startMinimized && (app.getLoginItemSettings().wasOpenedAtLogin || process.argv.includes('--autostart'));
+  mainWindow.once('closed', () => {
+    mainWindow = null; // a destroyed window must not be touched by the engine events that still arrive
+  });
   mainWindow.once('ready-to-show', () => {
     if (settings.window.maximized && !compactApplied) mainWindow.maximize();
     restoreMenuBar();
@@ -896,7 +899,7 @@ function announceStartup() {
 app.whenReady().then(() => {
   applyAppMenu(); // the default menu without the "Zoom" entry that does nothing (the Window menu gets its switches once the settings are loaded)
   hadSettingsFile = fs.existsSync(settingsFile());
-  store = createStore({ file: settingsFile(), seal, open });
+  store = createStore({ file: settingsFile(), seal, open, onError: (err) => console.error('settings: could not save the file, will retry:', err.message) });
   // rewrite secrets saved before the keystore was available
   store.updateSettings({});
   store.flush();
@@ -949,7 +952,7 @@ app.whenReady().then(() => {
     publish: {
       status: (st) => pushStatus(st),
       levels: (l) => {
-        if (mainWindow?.isVisible()) sendUi('event:levels', l);
+        if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) sendUi('event:levels', l);
       },
       events: () => sendUi('event:events-changed')
     },
