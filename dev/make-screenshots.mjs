@@ -58,7 +58,7 @@ const settings = (theme) => ({
   },
   general: { microSilences: true, startOnBoot: true, startMinimized: false, autoStartMonitoring: true, keepAwake: true, retentionDays: 365, microRetentionDays: 30, checkUpdates: true, updateRepo: 'djgragra/dead-air-watchdog' },
   heartbeat: { enabled: true, url: 'https://ping.example.org/demo', intervalMin: 5 },
-  micExplained: true, closeHintShown: true,
+  micExplained: true, closeHintHidden: true,
   updateState: { skipVersion: '', remindUntil: 0, lastCheck: { at: NOW - 3 * 3600_000, ok: true, error: '' } }, lastSeenVersion: '', window: { x: null, y: null, width: 1180, height: 780, compact: false, alwaysOnTop: false, maximized: false }
 });
 const mkStatus = (names) => ({

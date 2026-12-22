@@ -95,7 +95,7 @@ Le impostazioni sono in schede, nello stesso ordine di ogni app OnAir Garage. Pr
 
 | Scheda | Contenuto |
 |---|---|
-| Generali | Avvia l'app all'accesso, avvia nascosta nella tray, avvia il monitoraggio all'apertura dell'app, impedisci la sospensione del computer durante il monitoraggio, se scrivere i micro-silenzi nel registro e per quanto conservarli, per quanto conservare il registro eventi, il **nome di questa installazione** (compare negli avvisi), lingua e tema, controlla gli aggiornamenti, e le opzioni **Schermo** del Wall display |
+| Generali | Avvia l'app all'accesso, avvia nascosta nella tray, avvia il monitoraggio all'apertura dell'app, impedisci la sospensione del computer durante il monitoraggio, se la chiusura della finestra mostra il messaggio che l'app resta attiva nella tray (ha la casella *Non mostrare più questo messaggio*), se scrivere i micro-silenzi nel registro e per quanto conservarli, per quanto conservare il registro eventi, il **nome di questa installazione** (compare negli avvisi), lingua e tema, controlla gli aggiornamenti, e le opzioni **Schermo** del Wall display |
 | Ingressi | Gli ingressi, con dispositivo o indirizzo, nome, logo, soglia, tempo e opzioni |
 | Avvisi | Email, Telegram, HTTP, il suono, la ripetizione, il raggruppamento, il testo degli avvisi e l'heartbeat |
 | Aggiornamenti | L'aggiornamento guidato (vedi sotto) |

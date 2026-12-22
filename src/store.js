@@ -91,7 +91,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   },
   heartbeat: { enabled: false, url: '', intervalMin: 5 }, // dead man's switch: GET to a service that alerts when pings stop
   micExplained: false, // the permission explanation was shown and accepted
-  closeHintShown: false,
+  closeHintHidden: false, // the user ticked "Don't show this message again" in the box shown when the window goes into the tray
   updateState: { skipVersion: '', remindUntil: 0, lastCheck: null }, // what the user decided about a new version; lastCheck { at, ok, error }
   engineIntroSeen: false, // the window about the new audio engine and the stations was shown once (see whatsnew:get)
   lastSeenVersion: '', // the version that last ran: a newer one at start-up means "updated" (What's new window)
@@ -197,6 +197,7 @@ export function sanitizeSettings(s) {
   if (!['en', 'it', 'es'].includes(out.language)) out.language = d.language;
   if (!['dark', 'light', 'auto'].includes(out.theme)) out.theme = d.theme;
   if (!['wall', 'always', 'off'].includes(out.display.edgeGlow)) out.display.edgeGlow = d.display.edgeGlow;
+  out.closeHintHidden = !!out.closeHintHidden;
   out.display.startInWall = !!out.display.startInWall;
   if (!['auto', 'xlarge', 'large', 'medium', 'small'].includes(out.display.wallNameSize)) out.display.wallNameSize = d.display.wallNameSize;
   if (!['small', 'medium', 'large', 'faded'].includes(out.display.wallLogo)) out.display.wallLogo = d.display.wallLogo;

@@ -358,9 +358,11 @@ function createWindow() {
     if (isQuitting) return;
     e.preventDefault();
     mainWindow.hide();
-    if (!store.getSettings().closeHintShown) {
-      store.updateSettings({ closeHintShown: true });
-      dialog.showMessageBox({ type: 'info', title: 'Dead Air Watchdog', message: t(lang(), 'closeHint.title'), detail: t(lang(), 'closeHint.detail'), buttons: ['OK'] }).catch(() => {});
+    // a box says so until the user ticks "Don't show again" (the switch in Settings → General brings it back)
+    if (!store.getSettings().closeHintHidden) {
+      dialog.showMessageBox({ type: 'info', title: 'Dead Air Watchdog', message: t(lang(), 'closeHint.title'), detail: t(lang(), 'closeHint.detail'), buttons: ['OK'], checkboxLabel: t(lang(), 'closeHint.dontShow'), checkboxChecked: false })
+        .then((r) => { if (r.checkboxChecked) applySettingsChanged(store.updateSettings({ closeHintHidden: true })); })
+        .catch(() => {});
     }
   });
 }

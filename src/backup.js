@@ -13,7 +13,7 @@ export const MAX_BACKUP_BYTES = 20_000_000;
 // The same limit applies to what is written and to what is read: a backup the app writes can always be read back.
 export const backupTooBig = (text) => Buffer.byteLength(text) > MAX_BACKUP_BYTES;
 // kept on this PC, not part of the file: what the user was told once
-const RUNTIME_KEYS = ['micExplained', 'closeHintShown', 'updateState', 'lastSeenVersion', 'engineIntroSeen', 'window', 'compactWindow'];
+const RUNTIME_KEYS = ['micExplained', 'closeHintHidden', 'updateState', 'lastSeenVersion', 'engineIntroSeen', 'window', 'compactWindow'];
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const dateStamp = (ms) => new Date(ms).toISOString().slice(0, 10);

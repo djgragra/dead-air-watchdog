@@ -95,7 +95,7 @@ Los ajustes están en pestañas, en el mismo orden que en todas las apps de OnAi
 
 | Pestaña | Contenido |
 |---|---|
-| General | Iniciar la app al iniciar sesión, iniciar oculta en la bandeja, iniciar la monitorización al abrir la app, evitar que el equipo se suspenda durante la monitorización, si se escriben los microsilencios en el registro y cuánto conservarlos, cuánto conservar el registro de eventos, el **nombre de esta instalación** (aparece en los avisos), idioma y tema, buscar actualizaciones, y las opciones de **Pantalla** del modo pared |
+| General | Iniciar la app al iniciar sesión, iniciar oculta en la bandeja, iniciar la monitorización al abrir la app, evitar que el equipo se suspenda durante la monitorización, si al cerrar la ventana se muestra el mensaje de que la app sigue activa en la bandeja (tiene la casilla *No volver a mostrar este mensaje*), si se escriben los microsilencios en el registro y cuánto conservarlos, cuánto conservar el registro de eventos, el **nombre de esta instalación** (aparece en los avisos), idioma y tema, buscar actualizaciones, y las opciones de **Pantalla** del modo pared |
 | Entradas | Las entradas, con su dispositivo o dirección, nombre, logo, umbral, tiempo y opciones |
 | Avisos | Correo, Telegram, HTTP, el sonido, la repetición, la agrupación, el texto de los avisos y el heartbeat |
 | Actualizaciones | La actualización guiada (véase más abajo) |
