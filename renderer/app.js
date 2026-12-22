@@ -2172,6 +2172,7 @@ function fillForm() {
   $('gMin').checked = s.general.startMinimized;
   $('gAuto').checked = s.general.autoStartMonitoring;
   $('gAwake').checked = s.general.keepAwake;
+  $('gCloseHint').checked = !s.closeHintHidden;
   $('gUpd').checked = s.general.checkUpdates;
   $('gRet').value = s.general.retentionDays;
   $('gMicroOn').checked = s.general.microSilences !== false;
@@ -2242,6 +2243,7 @@ function readForm() {
     },
     snmp: { traps: $('sTraps').checked, trapPort: Number($('sTrapPort').value) || 1162 },
     installationName: $('gInst').value.trim(),
+    closeHintHidden: !$('gCloseHint').checked,
     heartbeat: { enabled: $('hEnable').checked, url: $('hUrl').value.trim(), intervalMin: Number($('hMin').value) || 5 },
     display: { edgeGlow: $('dGlow').value, startInWall: $('dWall').checked, wallNameSize: $('dName').value, wallLogo: $('dLogo').value, wallLogoOpacity: (Number($('dLogoOp').value) || 20) / 100, wallClock: $('dClock').value, wallFocusSec: Number($('dFocus').value) },
     general: { startOnBoot: $('gBoot').checked, startMinimized: $('gMin').checked, autoStartMonitoring: $('gAuto').checked, keepAwake: $('gAwake').checked, checkUpdates: $('gUpd').checked, retentionDays: Number($('gRet').value) || 365, microSilences: $('gMicroOn').checked, microRetentionDays: Number($('gMicro').value) || 30 }
@@ -2970,6 +2972,7 @@ function wire() {
   });
   api.on.settingsChanged(async (s) => {
     settings = s;
+    $('gCloseHint').checked = !s.closeHintHidden; // ticked "Don't show again" in the box: the switch follows, even with the form open
     logos = await api.logos.all(); // an import brings logos with it
     applyDisplay(); // the compact view or always on top changed from the tray menu
     renderKpis();

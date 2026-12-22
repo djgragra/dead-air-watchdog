@@ -12,7 +12,7 @@ const base = () =>
     language: 'it',
     theme: 'light',
     micExplained: true,
-    closeHintShown: true,
+    closeHintHidden: true,
     inputs: [
       { id: 'a1', type: 'stream', name: 'Studio A', streamUrl: 'http://dj:hunter22@stream.example.org:8000/live', thresholdDb: -45, minSilenceSec: 20 },
       { id: 'b2', type: 'stream', name: 'Backup', streamUrl: 'http://stream2.example.org/live' }
@@ -37,7 +37,7 @@ test('file: name, fields and what is left out', () => {
   assert.equal(f.settings.language, 'it');
   assert.equal('inputs' in f.settings, false);
   assert.equal('micExplained' in f.settings, false);
-  assert.equal('closeHintShown' in f.settings, false);
+  assert.equal('closeHintHidden' in f.settings, false);
 });
 
 test('export without the box: no secret anywhere in the file, what was left out is listed', () => {
@@ -130,10 +130,10 @@ test('import, add only: just the inputs this PC does not have; the settings stay
 
 test('import, replace: the "already told" flags of this PC are kept; the maximum number of inputs holds', () => {
   const f = buildExport(base(), { now: NOW });
-  const current = sanitizeSettings({ micExplained: true, closeHintShown: true });
+  const current = sanitizeSettings({ micExplained: true, closeHintHidden: true });
   const r = prepareImport(f, current, { mode: 'replace' });
   assert.equal(r.settings.micExplained, true);
-  assert.equal(r.settings.closeHintShown, true);
+  assert.equal(r.settings.closeHintHidden, true);
   const big = buildExport(base(), { now: NOW });
   big.inputs = Array.from({ length: 50 }, (_, i) => ({ id: `s${i}`, type: 'stream', streamUrl: `http://h${i}.example.org/l` }));
   assert.equal(prepareImport(big, sanitizeSettings({}), { mode: 'replace' }).settings.inputs.length, MAX_INPUTS);

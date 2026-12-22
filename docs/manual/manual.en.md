@@ -95,7 +95,7 @@ Settings are in tabs, in the same order as in every OnAir Garage app. Press *Sav
 
 | Tab | Content |
 |---|---|
-| General | Start the app when you sign in, start hidden in the tray, start monitoring when the app opens, keep the computer from sleeping while monitoring, whether to write the micro-silences in the log and how long to keep them, how long to keep the event log, the **name of this installation** (shown in the alerts), language and theme, check for updates, and the **Display** options of the wall display |
+| General | Start the app when you sign in, start hidden in the tray, start monitoring when the app opens, keep the computer from sleeping while monitoring, whether closing the window shows the message that the app keeps running in the tray (it has a *Don't show this message again* box), whether to write the micro-silences in the log and how long to keep them, how long to keep the event log, the **name of this installation** (shown in the alerts), language and theme, check for updates, and the **Display** options of the wall display |
 | Inputs | The inputs, with their device or address, name, logo, threshold, time and options |
 | Alerts | Email, Telegram, HTTP, the sound, the repeat, the grouping, the wording of the alerts and the heartbeat |
 | Updates | The guided update (see below) |

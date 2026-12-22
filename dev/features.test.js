@@ -445,3 +445,12 @@ test('backup: the window position, the update decisions and the last seen versio
   assert.equal(plan.settings.window.width, 1000);
   assert.equal(plan.settings.installationName, 'Studio 2');
 });
+
+test('the "still running" box: off-switch kept in the settings, texts in the three languages', async () => {
+  const { sanitizeSettings } = await import('../src/store.js');
+  const { t } = await import('../src/messages.js');
+  assert.equal(sanitizeSettings({}).closeHintHidden, false);
+  assert.equal(sanitizeSettings({ closeHintHidden: true }).closeHintHidden, true);
+  assert.equal(sanitizeSettings({ closeHintHidden: 'x' }).closeHintHidden, true); // truthy is coerced to a boolean
+  for (const l of ['en', 'it', 'es']) assert.ok(t(l, 'closeHint.dontShow') && t(l, 'closeHint.dontShow') !== 'closeHint.dontShow', l);
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The "still running" box can be switched off.** When the window goes into the tray the box now has a *Don't show this message again* tick, and it appears every time until it is ticked (before, it appeared only once, so a PC that had already shown it never showed it again). *Settings → General* brings it back.
+
 ## 26.12.3 — 2026-12-16
 
 - **Saving the settings no longer stops the app with an error window.** On some Windows PCs (security software, an indexer or a sync tool holding the file) the system refused for a moment to replace `dead-air-watchdog.json`, even to a user with full rights on the folder, and a "JavaScript error occurred in the main process" window appeared (`EPERM: operation not permitted, rename`). The app now retries, then writes the file directly, and if even that fails it keeps the data in memory, writes a line in the log and tries again a few seconds later. Thanks to Randy, who reported it with the screenshots.

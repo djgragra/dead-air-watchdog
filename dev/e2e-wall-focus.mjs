@@ -30,7 +30,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 const inp = (id, name, stationId) => ({ id, type: 'stream', name, deviceId: '', deviceLabel: '', channelPair: 0, streamUrl: `http://s.example.org/${id}`, thresholdDb: -50, minSilenceSec: 20, enabled: true, ...(stationId ? { stationId } : {}) });
 const settings = (focusSec) => ({
-  language: 'en', theme: 'dark', micExplained: true, closeHintShown: true,
+  language: 'en', theme: 'dark', micExplained: true, closeHintHidden: true,
   stations: [{ id: 'gr', name: 'Alpha Radio', featured: 'a1', color: '#a78bfa' }, { id: 'nw', name: 'Beta News', featured: 'b1', color: '#22d3ee' }],
   inputs: [inp('a1', 'Alpha 1', 'gr'), inp('a2', 'Alpha 2', 'gr'), inp('a3', 'Alpha 3', 'gr'), inp('b1', 'Beta main', 'nw'), inp('b2', 'Beta backup', 'nw'), inp('p1', 'Podcast')],
   display: { edgeGlow: 'wall', startInWall: false, wallNameSize: 'auto', wallLogo: 'large', wallLogoOpacity: 0.2, wallClock: 'max', view: 'stations', wallFocusSec: focusSec },
