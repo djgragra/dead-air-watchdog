@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 26.12.4 — 2026-12-22
 
 - **The "still running" box can be switched off.** When the window goes into the tray the box now has a *Don't show this message again* tick, and it appears every time until it is ticked (before, it appeared only once, so a PC that had already shown it never showed it again). *Settings → General* brings it back.
+- Dependency updates: Electron 45.8.2, nodemailer 10.6.11; engine: symphonia-opus 0.1.3.
 
 ## 26.12.3 — 2026-12-16
 
