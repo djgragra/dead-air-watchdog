@@ -66,7 +66,7 @@ The **Wall display** is for an always-on screen in a newsroom or a studio: full 
 
 In *Settings → Alerts* switch on the channels you want. Every message names the input, and starts with `[Dead Air Watchdog · name of the installation]` (the name is set in *Settings → General*).
 
-- **Email (SMTP)**: server, port, user, password, sender and recipients (several in one field, separated by commas). **One message goes to everybody with the recipients in Bcc.** With a user name the connection must be encrypted (*Use TLS from the start*, usually port 465, or STARTTLS). *Send test* checks it.
+- **Email (SMTP)**: server, port, user, password, sender and recipients (several in one field, separated by commas). **One message goes to everybody with the recipients in Bcc.** With a user name the connection must be encrypted (*Use TLS from the start*, usually port 465, or STARTTLS, usually port 587, with the box unticked: this is what Office 365 wants, with authenticated SMTP switched on for the mailbox). *Send test* checks it, and says what to change if port and box do not match.
 - **Telegram**: the bot token and one or more recipients (chat IDs), each with a note. *Send test* checks that it reaches everybody.
 - **HTTP (webhook)**: a request to an address you choose, POST with JSON or GET, with an optional Authorization header, for a studio screen or an automation.
 - **Desktop notification** and an optional **alarm sound** on the computer: one sound for all the inputs (two-tone beeps with pauses), silenced with one button and re-armed by every new alarm. The sound plays on the default output; with a microphone input near the speakers a line input is safer.

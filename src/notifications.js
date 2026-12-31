@@ -11,6 +11,16 @@ const clip = (s) => (s.length > 4000 ? s.slice(0, 3997) + '…' : s);
 
 export const TELEGRAM_TOKEN_RE = /^\d+:[\w-]{20,}$/;
 
+// The usual port and TLS mix-up (587 with "TLS from the start", 465 without) ends in an OpenSSL
+// message or a timeout nobody can read: say what to change. Only added to a send that failed,
+// so a server that really uses other settings is never blocked.
+function tlsHint(cfg, lang) {
+  const port = Number(cfg.port) || 587;
+  if (port === 587 && cfg.secure) return ` — ${t(lang, 'err.emailTls587')}`;
+  if (port === 465 && !cfg.secure) return ` — ${t(lang, 'err.emailTls465')}`;
+  return '';
+}
+
 export async function sendEmail(cfg, subject, text, lang = 'en', transportFactory = null) {
   if (!cfg?.enabled) return;
   const to = parseAddresses(cfg.recipients ?? cfg.to).valid;
@@ -35,7 +45,7 @@ export async function sendEmail(cfg, subject, text, lang = 'en', transportFactor
   } catch (err) {
     // the password never shows; very short ones are not masked or the text would be unreadable
     const msg = cfg.pass && cfg.pass.length >= 4 ? String(err.message).split(cfg.pass).join('***') : String(err.message);
-    throw new Error(t(lang, 'err.emailFailed') + msg);
+    throw new Error(t(lang, 'err.emailFailed') + msg + tlsHint(cfg, lang));
   } finally {
     transporter.close?.();
   }
