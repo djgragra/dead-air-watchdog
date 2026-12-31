@@ -1,5 +1,10 @@
 # Changelog
 
+## 26.12.5 — 2026-12-31
+
+- **A clear hint when the email port and TLS do not match.** With port 587 and *Use TLS from the start* ticked (or port 465 without it) the failed send used to show only an unreadable OpenSSL error or a timeout. The message now adds what to change. Nothing is blocked: the hint appears only when a send fails.
+- Dependency updates: tar 8.2.3 (build tools only); engine: serde, serde_json and ureq minor updates.
+
 ## 26.12.4 — 2026-12-22
 
 - **The "still running" box can be switched off.** When the window goes into the tray the box now has a *Don't show this message again* tick, and it appears every time until it is ticked (before, it appeared only once, so a PC that had already shown it never showed it again). *Settings → General* brings it back.

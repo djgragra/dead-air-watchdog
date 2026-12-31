@@ -246,3 +246,15 @@ test('email (real nodemailer): one message, every recipient in the envelope, no 
     server.close();
   }
 });
+
+test('email: a failed send with a mixed-up port and TLS says what to change', async () => {
+  const run = (port, secure) => sendEmail({ ...MAIL, port, secure }, 's', 't', 'en', fakeMail({ fail: 'WRONG_VERSION_NUMBER' }).factory);
+  await assert.rejects(run(587, true), /WRONG_VERSION_NUMBER — port 587 .*untick/);
+  await assert.rejects(run(465, false), /port 465 .*tick it/);
+  await assert.rejects(run(587, false), (e) => !/port 587/.test(e.message));
+  await assert.rejects(run(465, true), (e) => !/port 465/.test(e.message));
+});
+
+test('email: an unusual port and TLS pair that works is not touched', async () => {
+  await sendEmail({ ...MAIL, port: 587, secure: true }, 's', 't', 'en', fakeMail().factory);
+});
